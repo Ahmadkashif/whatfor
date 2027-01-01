@@ -12,7 +12,7 @@ Version 0.1, 2026-12-31. Each acceptance criterion in `docs/PRODUCT.md`, with it
 | 6 | Spanish is not read, and it says so | `tests/unit/desk.test.ts`, "Spanish is not read, says so, and still works by taps and by hand" |
 | 7 | Numbers and emails are taken out | `tests/api/desk.test.ts`, "numbers and email addresses are taken out before anything is stored" |
 | 8 | The reason stays out of the history and is erased on time | `tests/api/desk.test.ts`, "the reason never reaches the history, and is erased on time with its marks and notes"; `tests/api/forget.test.ts`, by the clock and before every read |
-| 9 | The sender's page is limited | `tests/api/desk.test.ts`, "the sender's page changes the answers only"; the clerk's journey |
+| 9 | The sender's page is limited | `tests/api/desk.test.ts`, "the sender's page changes the answers only"; the clerk's journey, which also checks that the phone never shows a verdict, a scam's name or earlier answers, and that the link's title and description name neither the product nor the subject |
 | 10 | An outcome needs a name, and a sent stop needs a note | `tests/api/desk.test.ts`, "the whole way" |
 | 11 | The sheet for every script in both languages | `tests/api/desk.test.ts`, "the sheet is one page about the script", which reads the PDF; `docs/screenshots/sheet-spanish.pdf` |
 | 12 | The month adds up to the log | `tests/api/desk.test.ts`, "the month adds up"; the clerk's journey |
@@ -20,6 +20,7 @@ Version 0.1, 2026-12-31. Each acceptance criterion in `docs/PRODUCT.md`, with it
 
 ## Limits
 
+- The sender's phone shows no advice and no help lines, because a scammer may be reading along. The clerk tells them, and the printed sheet has both. If the clerk doesn't, the sender leaves without them.
 - No counter has used it. Nobody has measured whether it stops scams.
 - The reader named the right script in 53% of written complaints. It will find less in a short reason at a counter.
 - One maker sorted the test stories and wrote the reader. A second person should sort them again.

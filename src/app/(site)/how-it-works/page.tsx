@@ -6,7 +6,7 @@ export default function Page() {
     <main className="page"><h1>From one question to a record of it</h1><p>Ask what the money is for, type the answer, and follow the page from there.</p>
       <ol className="way">
         <li><h2>Ask, and type what they say</h2><p>Use their words. The page marks the ones that belong to a known scam while you type. Then tap who asked for the money, and whether anyone is hurrying them, keeping them on the phone or telling them what to say.</p></li>
-        <li><h2>Or hand it over</h2><p>Show a code. The sender answers on their own phone, in English or Spanish, and the answers come up on your screen. The code works for a day and for that one conversation.</p></li>
+        <li><h2>Or hand it over</h2><p>Show a code. The sender answers on their own phone, in English or Spanish, and the answers come up on your screen. Their phone never shows what the page found, in case someone is reading along. The code works for a day and for that one conversation.</p></li>
         <li><h2>Say the next line</h2><p>The page gives you a sentence to say out loud, a few questions, and one thing the sender can check first. If it got the story wrong, pick the right script, or mark it as an ordinary reason. Your pick always wins.</p></li>
         <li><h2>Give them the sheet</h2><p>One page in English or Spanish: how this story usually goes, what to do first, and two free help lines. It has no name, no amount and none of their own words on it.</p></li>
         <li><h2>Write what happened</h2><p>Sent, paused, not sent, or we said no, with the name of the person who decided. If money goes out after a stop, the page asks what changed.</p></li>
