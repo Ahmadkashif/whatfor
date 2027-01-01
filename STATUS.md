@@ -14,6 +14,7 @@ Version 0.1, 2026-12-31. Each acceptance criterion in `docs/PRODUCT.md`, with it
 | 8 | The reason stays out of the history and is erased on time | `tests/api/desk.test.ts`, "the reason never reaches the history, and is erased on time with its marks and notes"; `tests/api/forget.test.ts`, by the clock and before every read |
 | 9 | The sender's page is limited | `tests/api/desk.test.ts`, "the sender's page changes the answers only"; the clerk's journey, which also checks that the phone never shows a verdict, a scam's name or earlier answers, and that the link's title and description name neither the product nor the subject |
 | 10 | An outcome needs a name, and a sent stop needs a note | `tests/api/desk.test.ts`, "the whole way" |
+| 10 | What happened can't be written over, and taking it back keeps it until its words are due to be erased | `tests/api/finished.test.ts`; the clerk's journey |
 | 11 | The sheet for every script in both languages | `tests/api/desk.test.ts`, "the sheet is one page about the script", which reads the PDF; `docs/screenshots/sheet-spanish.pdf` |
 | 12 | The month adds up to the log | `tests/api/desk.test.ts`, "the month adds up"; the clerk's journey |
 | 13 | One workspace never sees another's data | `tests/api/isolation.test.ts`, every route |
@@ -27,6 +28,7 @@ Version 0.1, 2026-12-31. Each acceptance criterion in `docs/PRODUCT.md`, with it
 - It reads English only.
 - The Spanish was not checked by a native reader.
 - A clerk can still type a sender's name into the reason or a note. The page asks them not to, and only long numbers and email addresses are taken out.
+- When a clerk takes back what happened, the earlier reason and note stay on the page until their day comes, also if they held a mistake. An owner can delete the conversation sooner.
 - Overdue reasons are erased when the server starts, every hour while it runs, and before anything reads them. While the server is off nothing is erased.
 - Backups keep erased reasons until those backups are replaced.
 - The scripts link to public warnings that were read as search summaries. Someone should open each one.
