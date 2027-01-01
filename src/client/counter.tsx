@@ -68,7 +68,7 @@ export function PhoneBox({ id, open, answered }: { id: string; open: boolean; an
   useEffect(() => { if (open) make(); }, []); // eslint-disable-line
   useEffect(() => { if (!url || answered) return; const n = setInterval(() => router.refresh(), 4000); return () => clearInterval(n); }, [url, answered, router]);
   if (!url) return <div className="phone-box"><button type="button" className="quiet" onClick={make}>{answered ? "Show the code again" : "Let them answer on their own phone"}</button><p role="alert" data-part="error">{error}</p></div>;
-  return <div className="phone-box" data-open><div className="qr" role="img" aria-label="Code to scan with a phone" dangerouslySetInnerHTML={{ __html: svg }} /><div><p><b>Ask them to scan this.</b> It works for a day, and only for this conversation.</p><p><code>{url}</code></p><p role="status">{answered ? "Their answers are in." : "Waiting for their answers. This page looks by itself."}</p></div></div>;
+  return <div className="phone-box" data-open><div className="qr" role="img" aria-label="Code to scan with a phone" dangerouslySetInnerHTML={{ __html: svg }} /><div><p><b>Ask them to scan this.</b> It works for a day, and only for this conversation.</p><p>Their phone never shows what this page found, because someone else may be reading along. If you can, talk with them alone.</p><p><code>{url}</code></p><p role="status">{answered ? "Their answers are in." : "Waiting for their answers. This page looks by itself."}</p></div></div>;
 }
 
 export function FinishForm({ row, me }: { row: TalkRow; me: string }) {

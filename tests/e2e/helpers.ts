@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page } from "@playwright/test";
+import { type APIRequestContext, expect, type Page } from "@playwright/test";
 import Database from "better-sqlite3";
+import { product } from "@config";
 
 export const password = "correct horse battery";
 let n = 0;
@@ -19,6 +20,18 @@ export async function checkPage(page: Page) {
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((x) => x.target).join(", ")}`), page.url()).toEqual([]);
   // Compare with the size we asked for: a phone zooms out to fit a page that is too wide, so its own innerWidth hides the fault.
   expect(await page.evaluate(() => document.documentElement.scrollWidth), `${page.url()} is wider than the screen`).toBeLessThanOrEqual(page.viewportSize()!.width);
+}
+
+/** A private link gives away neither who made the page nor what it is about: not in its source, and not when the link is dead or wrong. Titles stay in the
+ *  browser's history and chats show the description, so both are checked. Next.js puts the root layout's words and the not-found page into every page. */
+export async function quietLink(request: APIRequestContext, url: string) {
+  const head = (html: string) => [...html.matchAll(/<title>([^<]*)|<meta (?:name|property)="(?:description|og:[a-z_]+|twitter:[a-z]+)" content="([^"]*)/g)].map((m) => m[1] ?? m[2]);
+  const ours = [product.name, ...head(await (await request.get("/")).text())].filter((x) => x.length > 3 && !/^(website|summary\w*|\d+)$/.test(x));
+  for (const at of [url, new URL("/s/AbCdEfGhIjKlMnOpQrStUv", url).href]) {
+    const html = await (await request.get(at)).text();
+    expect(head(html)[0], `${at} has a title`).toBeTruthy();
+    for (const x of ours) expect(html.toLowerCase(), `${at} says "${x}"`).not.toContain(x.toLowerCase());
+  }
 }
 
 export async function signUp(page: Page, name = "Owner", workspace = "Corner Shop") {

@@ -24,7 +24,7 @@ export default function Page() {
 
       <section className="own">
         <div className="phone" role="img" aria-label="An example of the page on a sender's phone, in Spanish"><span>Harbor Mall Transfers</span><b>¿Quién se lo pidió?</b><i>Un familiar o amigo, en persona</i><i className="on">Alguien que conozco, por teléfono</i><i>Alguien que nunca he visto</i><b>¿Está pasando algo de esto?</b><i className="on">Me pidieron que no se lo cuente a nadie</i></div>
-        <div><h2>Some things are easier to tap than to say</h2><p>Show a code, and the sender answers on their own phone in English or Spanish. The answers come up on your screen, and the sender reads one thing to do first.</p><p>It never says they were foolish. Careful people are caught by these stories every day.</p><p>The page reads written reasons in English only. In Spanish the taps do the work, and the sender can pick the story that sounds like theirs.</p></div>
+        <div><h2>Some things are easier to tap than to say</h2><p>Show a code, and the sender answers on their own phone in English or Spanish. The answers come up on your screen.</p><p>Their phone names no scam and never shows what we found, because the person who wants the money may be reading along. You tell them yourself.</p><p>The page reads written reasons in English only. In Spanish the taps do the work, and the sender can pick what the money is about from a short list.</p></div>
       </section>
 
       <section className="tested">

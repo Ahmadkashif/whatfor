@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { checkPage, lastMail, linkIn, newEmail, openMenu, password, signIn, signUp } from "./helpers";
+import { checkPage, lastMail, linkIn, newEmail, openMenu, password, quietLink, signIn, signUp } from "./helpers";
 
 // Each run has its own address, so the sign-up limit does not stop the tests.
 test.beforeEach(async ({ context }, info) => {
@@ -107,11 +107,14 @@ test("a clerk talks to senders, the sender answers in Spanish, and the month add
   const url = await page.locator(".phone-box code").innerText(), other = await browser.newContext({ viewport: { width: 360, height: 740 } }), theirs = await other.newPage(); await theirs.goto(url);
   await expect(theirs.getByRole("heading", { name: "Before you send money" })).toBeVisible(); expect(await theirs.content()).not.toContain("CLERK-WORDS"); await checkPage(theirs);
   await theirs.getByRole("button", { name: "Español" }).click(); await expect(theirs.getByRole("heading", { name: "Antes de enviar dinero" })).toBeVisible(); await checkPage(theirs);
-  await theirs.getByLabel("¿Para qué es el dinero?").fill("Mi nieto está en la cárcel y el abogado necesita dinero"); await theirs.getByText("Alguien que conozco, por teléfono o mensaje").click(); await theirs.getByText("Todavía no").click(); await theirs.getByText("Me pidieron que no se lo cuente a nadie").click(); await theirs.getByLabel("¿Alguna de estas historias se parece a la suya?").selectOption("family"); await theirs.getByRole("button", { name: "Mostrar mis respuestas en el mostrador" }).click();
-  await expect(theirs.getByRole("heading", { name: "Espere antes de enviar" })).toBeVisible(); await expect(theirs.getByRole("heading", { name: "Un familiar o amigo en apuros" })).toBeVisible(); await checkPage(theirs);
+  await theirs.getByLabel("¿Para qué es el dinero?").fill("Mi nieto está en la cárcel y el abogado necesita dinero"); await theirs.getByText("Alguien que conozco, por teléfono o mensaje").click(); await theirs.getByText("Todavía no").click(); await theirs.getByText("Me pidieron que no se lo cuente a nadie").click(); await theirs.getByLabel("¿Cuál se parece más a lo suyo?").selectOption("family"); await theirs.getByRole("button", { name: "Enviar mis respuestas" }).click();
+  await expect(theirs.getByRole("heading", { name: "Gracias" })).toBeVisible(); await checkPage(theirs);
+  // Whoever reads this phone learns nothing about the answers, before or after a reload.
+  await theirs.getByRole("button", { name: "Contestar otra vez" }).click(); await expect(theirs.getByLabel("¿Para qué es el dinero?")).toHaveValue(""); await expect(theirs.getByRole("checkbox", { checked: true })).toHaveCount(0);
+  const source = await (await other.request.get(url)).text(); for (const x of ["cárcel", "secret", "family", "Family", "scam", "fraud", "stop"]) expect(source, x).not.toContain(x); await quietLink(other.request, url);
   await expect(page.getByText("Their answers are in.")).toBeVisible({ timeout: 15_000 }); await expect(verdict).toContainText("Stop and talk first"); await expect(page.locator(".told-list")).toContainText("The sender, on their own phone"); await checkPage(page);
   await page.getByRole("radio", { name: "We said no" }).check({ force: true }); await page.getByRole("button", { name: "Finish" }).click(); await expect(page.locator(".made")).toContainText("We said no, by Dana");
-  await theirs.reload(); await expect(theirs.getByText("The clerk has finished this one.")).toBeVisible(); await other.close();
+  await theirs.reload(); await expect(theirs.getByText("This page is finished.")).toBeVisible(); await other.close();
 
   // An ordinary one, still open, then the log and the month.
   await writeDown(page, "Paying my share of the roof", "Family or a friend, face to face"); await page.goto("/app"); await expect(page.locator(".open li")).toHaveCount(1);

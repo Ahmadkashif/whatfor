@@ -31,7 +31,7 @@ Counters without a fraud team. The large systems watch accounts and payments. We
 2. Sign up, name a counter, and write the house rule for a stop.
 3. Type a sender's reason. Tap who asked, whether that person was called back, and any pressure.
 4. Read out the sentence, ask the questions, and correct the page if it read the story wrongly.
-5. Or show a code, and let the sender answer on their own phone in English or Spanish.
+5. Or show a code, and let the sender answer on their own phone in English or Spanish. What the page found shows on the clerk's screen only.
 6. Hand over the one-page sheet.
 7. Write down what happened and who decided. A stop that is sent anyway needs a note.
 8. Practice on ten made-up customers.
@@ -47,7 +47,7 @@ Counters without a fraud team. The large systems watch accounts and payments. We
 6. A story in Spanish is not read, and the page says so. The taps and a pick by hand still work.
 7. Long numbers and email addresses are taken out in the browser and again on the server.
 8. The reason never enters the history. It is erased with its marks and notes after the days the company sets, also when nobody uses the site.
-9. The sender's page shows nothing that the clerk typed, and can change only the answers, only while the conversation is open.
+9. The sender's page shows nothing that the clerk typed, names no scam, and says the same whatever the answers were, because the person who wants the money may be reading along. It never shows a sent answer again. It can change only the answers, only while the conversation is open.
 10. An outcome needs a named person. Money sent after a stop needs a note.
 11. The sheet has no name, no amount and none of the sender's words, in both languages, for all fifteen scripts.
 12. The month adds up to the log, and never calls the amount "saved".

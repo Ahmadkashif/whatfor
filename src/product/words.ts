@@ -18,30 +18,34 @@ export const who: Record<Who, string> = { close: "Family or a friend, face to fa
 export const checked: Record<Checked, string> = { yes: "Yes", no: "Not yet" };
 export const pressed: Record<PressureId, string> = { words: "Told what to say here", secret: "Told to keep it quiet", phone: "On the phone right now", hurry: "Told to hurry", codes: "Asked for gift cards, crypto or a code" };
 
-/** What the sender reads on their own phone. The Spanish was written by us and needs a native reader before launch. */
+/** What the sender reads on their own phone, and the headings of the sheet. The person who wants the money may be reading that phone too, so its words are the same for
+ *  everyone, name no scam, and say nothing about what we found. The Spanish was written by us and needs a native reader before launch. */
 export const sender = {
   en: {
-    other: "Español", title: "Before you send money", intro: "Four short questions. The answers go to the clerk who gave you this page.",
+    other: "Español", title: "Before you send money", intro: "A few short questions. They are the same for everyone who gets this page. The person at the counter sees your answers.",
     story: "What is the money for?", storyHint: "Your own words are best. Leave out full names and account numbers.", whoAsked: "Who asked you for it?",
     who: { close: "Family or a friend, face to face", remote: "Someone I know, by phone or message", stranger: "Someone I've never met in person", office: "A company, bank or office", own: "Nobody. It's my own bill or account" } as Record<Who, string>,
     check: "Have you talked to them on a number you already had?", yes: "Yes", no: "Not yet",
     press: "Is any of this happening?", none: "None of these",
     pressed: { words: "I was told what to say here", secret: "I was told to keep it quiet", phone: "They're on the phone with me now", hurry: "I was told to hurry", codes: "They want gift cards, crypto or a code" } as Record<PressureId, string>,
-    like: "Does one of these sound like yours?", likeNone: "No, none of them", send: "Show my answers to the clerk", again: "Change my answers", sent: "The clerk can see your answers.",
-    advice: { stop: ["Please wait before you send", "You did nothing wrong. This pattern fools careful people every day."], ask: ["Take a minute with the clerk", "One or two things still need an answer."], clear: ["We found nothing that matches", "That isn't proof. If anything feels wrong, say so."] } as Record<Advice, [string, string]>,
-    seems: "This sounds like", first: "Do this first", help: "Free help", done: "The clerk has finished this one. Ask at the counter if you have a question.",
+    like: "Which one is closest to yours?", likeNone: "Something else",
+    about: { family: "Help for family or a friend", romance: "Someone I met online", bank: "A call about my bank account", government: "A government office", job: "A job", check: "A check I was sent", prize: "A prize or a grant", invest: "An investment", rent: "A rental", seller: "Something I'm buying", tech: "Computer help or a refund", loan: "A loan", threat: "I was told something bad will happen", utility: "Power, gas or water", invoice: "A supplier's bill" } as Record<ScriptId, string>,
+    send: "Send my answers", again: "Answer again", thanks: "Thank you", sent: "The person at the counter can see your answers. Please talk with them next.",
+    // From here on, only the printed sheet uses these.
+    advice: { stop: ["Please wait before you send", "You did nothing wrong. This pattern fools careful people every day."] }, seems: "This sounds like", first: "Do this first", help: "Free help", done: "This page is finished. Ask at the counter if you have a question.", emergency: "In an emergency, call 911.",
     aarp: "AARP fraud helpline, for anyone: 877-908-3360, Monday to Friday", elder: "National Elder Fraud Hotline, age 60 and over: 833-372-8311, Monday to Friday", report: "Report it: ReportFraud.ftc.gov", danger: "In danger right now? Call 911.",
   },
   es: {
-    other: "English", title: "Antes de enviar dinero", intro: "Cuatro preguntas cortas. Las respuestas las ve la persona que le dio esta página.",
+    other: "English", title: "Antes de enviar dinero", intro: "Unas preguntas cortas. Son las mismas para todos los que reciben esta página. En el mostrador ven sus respuestas.",
     story: "¿Para qué es el dinero?", storyHint: "Dígalo con sus propias palabras. No ponga nombres completos ni números de cuenta.", whoAsked: "¿Quién se lo pidió?",
     who: { close: "Un familiar o amigo, en persona", remote: "Alguien que conozco, por teléfono o mensaje", stranger: "Alguien que nunca he visto en persona", office: "Una empresa, un banco o una oficina", own: "Nadie. Es mi propia cuenta o factura" } as Record<Who, string>,
     check: "¿Ya habló con esa persona a un número que usted ya tenía?", yes: "Sí", no: "Todavía no",
     press: "¿Está pasando algo de esto?", none: "Nada de esto",
     pressed: { words: "Me dijeron qué decir aquí", secret: "Me pidieron que no se lo cuente a nadie", phone: "Están conmigo en el teléfono ahora", hurry: "Me dijeron que me apure", codes: "Quieren tarjetas de regalo, cripto o un código" } as Record<PressureId, string>,
-    like: "¿Alguna de estas historias se parece a la suya?", likeNone: "No, ninguna", send: "Mostrar mis respuestas en el mostrador", again: "Cambiar mis respuestas", sent: "En el mostrador ya pueden ver sus respuestas.",
-    advice: { stop: ["Espere antes de enviar", "Usted no hizo nada malo. Este engaño le pasa a gente muy cuidadosa todos los días."], ask: ["Hable un minuto con quien le atiende", "Todavía falta aclarar una o dos cosas."], clear: ["No encontramos nada parecido", "Eso no es una garantía. Si algo no le parece bien, dígalo."] } as Record<Advice, [string, string]>,
-    seems: "Esto se parece a", first: "Haga esto primero", help: "Ayuda gratis", done: "Ya terminaron con esta consulta. Si tiene una pregunta, hágala en el mostrador.",
+    like: "¿Cuál se parece más a lo suyo?", likeNone: "Otra cosa",
+    about: { family: "Ayuda para un familiar o amigo", romance: "Alguien que conocí por internet", bank: "Una llamada sobre mi cuenta del banco", government: "Una oficina del gobierno", job: "Un trabajo", check: "Un cheque que me mandaron", prize: "Un premio o una ayuda", invest: "Una inversión", rent: "Un alquiler", seller: "Algo que estoy comprando", tech: "Ayuda con la computadora o un reembolso", loan: "Un préstamo", threat: "Me dijeron que algo malo va a pasar", utility: "Luz, gas o agua", invoice: "La factura de un proveedor" } as Record<ScriptId, string>,
+    send: "Enviar mis respuestas", again: "Contestar otra vez", thanks: "Gracias", sent: "En el mostrador ya pueden ver sus respuestas. Ahora hable con la persona que le atiende.",
+    advice: { stop: ["Espere antes de enviar", "Usted no hizo nada malo. Este engaño le pasa a gente muy cuidadosa todos los días."] }, seems: "Esto se parece a", first: "Haga esto primero", help: "Ayuda gratis", done: "Esta página ya terminó. Si tiene una pregunta, hágala en el mostrador.", emergency: "En una emergencia, llame al 911.",
     aarp: "Línea contra el fraude de AARP, para cualquier persona: 877-908-3360, de lunes a viernes", elder: "Línea nacional contra el fraude a mayores de 60 años: 833-372-8311, de lunes a viernes", report: "Denúncielo: ReporteFraude.ftc.gov", danger: "¿Está en peligro ahora? Llame al 911.",
   },
 };
