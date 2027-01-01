@@ -17,6 +17,8 @@ export const houseSet = (ws: Desk) => ws.data.count("house") > 0;
 export function saveHouse(ws: Desk, g: House) { const old = ws.data.list<HouseRow>("house", { limit: 1 })[0]; return old ? ws.data.update<HouseRow>("house", old.id, g) : ws.data.insert<HouseRow>("house", g); }
 export const getPlaces = (ws: Desk) => ws.data.list<PlaceRow>("place", { order: "name" });
 export const now = (ws: Desk) => today(getHouse(ws).zone);
+/** The day of a moment on the company's own calendar. */
+export const dayOf = (ws: Desk, at: string) => today(getHouse(ws).zone, Date.parse(at));
 export function placeNamed(ws: Desk, name: string, except?: string) {
   const old = db().prepare("select id from place where workspace_id = ? and name = ?").get(ws.id, name) as { id: string } | undefined;
   if (old && old.id !== except) throw new Oops(409, `You already have a counter called ${name}.`);
@@ -32,14 +34,14 @@ const answersOf = (g: AnswersIn) => {
   const t = talk(g.story, g);
   return { story: g.story, who: g.who, checked: g.checked, pressed: JSON.stringify(g.pressed), liked: g.like, advice: t.advice, script: t.script?.id ?? null, seen: JSON.stringify(keep(t)) };
 };
-/** Rubs out the reasons that are older than each company said to keep them, for one company or for all. The answer and what happened stay. */
-export function forget(only?: string, day = new Date().toISOString().slice(0, 10)) {
+/** Rubs out the reasons that are older than each company said to keep them, for one company or for all. Each goes by its own day, so a reason stays through its last evening. The answer and what happened stay. */
+export function forget(only?: string) {
   const d = db(), at = new Date().toISOString(); d.pragma("secure_delete = ON"); // the old text is overwritten in the database file too
   const all = only ? [only] : (d.prepare("select distinct workspace_id id from talk where erased_at is null").all() as { id: string }[]).map((w) => w.id);
-  const keep = d.prepare("select keep_days n from house where workspace_id = ?"), due = d.prepare("select id, seen from talk where workspace_id = ? and erased_at is null and day < ?"), wipe = d.prepare("update talk set story = '', outcome_note = '', seen = ?, erased_at = ? where id = ?"), wipeKept = d.prepare("update talk_kept set story = '', outcome_note = '' where talk_id = ?");
+  const house = d.prepare("select keep_days, zone from house where workspace_id = ?"), due = d.prepare("select id, seen from talk where workspace_id = ? and erased_at is null and day < ?"), wipe = d.prepare("update talk set story = '', outcome_note = '', seen = ?, erased_at = ? where id = ?"), wipeKept = d.prepare("update talk_kept set story = '', outcome_note = '' where talk_id = ?");
   let n = 0;
   for (const id of all) {
-    const old = due.all(id, addDays(day, -((keep.get(id) as { n: number } | undefined)?.n ?? start.keep_days))) as { id: string; seen: string }[];
+    const h = (house.get(id) as Pick<HouseRow, "keep_days" | "zone"> | undefined) ?? start, old = due.all(id, addDays(today(h.zone), -h.keep_days)) as { id: string; seen: string }[];
     if (old.length) d.transaction(() => { for (const t of old) { wipe.run(JSON.stringify({ ...(JSON.parse(t.seen) as Seen), tells: [] }), at, t.id); wipeKept.run(t.id); } })();
     n += old.length;
   }

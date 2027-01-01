@@ -11,7 +11,7 @@ Version 0.1, 2026-12-31. Each acceptance criterion in `docs/PRODUCT.md`, with it
 | 5 | "Nothing found" says it isn't proof | The clerk's journey |
 | 6 | Spanish is not read, and it says so | `tests/unit/desk.test.ts`, "Spanish is not read, says so, and still works by taps and by hand" |
 | 7 | Numbers and emails are taken out | `tests/api/desk.test.ts`, "numbers and email addresses are taken out before anything is stored" |
-| 8 | The reason stays out of the history and is erased on time | `tests/api/desk.test.ts`, "the reason never reaches the history, and is erased on time with its marks and notes"; `tests/api/forget.test.ts`, by the clock and before every read |
+| 8 | The reason stays out of the history and is erased on time | `tests/api/desk.test.ts`, "the reason never reaches the history, and is erased on time with its marks and notes"; `tests/api/forget.test.ts`, by the clock and before every read; `tests/api/today.test.ts`, each company by its own day |
 | 9 | The sender's page is limited | `tests/api/desk.test.ts`, "the sender's page changes the answers only"; the clerk's journey, which also checks that the phone never shows a verdict, a scam's name or earlier answers, and that the link's title and description name neither the product nor the subject |
 | 10 | An outcome needs a name, and a sent stop needs a note | `tests/api/desk.test.ts`, "the whole way" |
 | 10 | What happened can't be written over, and taking it back keeps it until its words are due to be erased | `tests/api/finished.test.ts`; the clerk's journey |

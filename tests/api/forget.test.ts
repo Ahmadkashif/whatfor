@@ -1,6 +1,6 @@
 import { unzipSync } from "fflate";
 import { afterEach, expect, test, vi } from "vitest";
-import { addDays } from "@/engine/days";
+import { addDays, today } from "@/engine/days";
 import { register } from "@/instrumentation";
 import { findTalk, getTalks } from "@/product/desk";
 import { keepForgetting } from "@/product/timer";
@@ -14,7 +14,7 @@ const stop = () => { clearInterval(kept.__forgetting); delete kept.__forgetting;
 afterEach(() => { stop(); vi.useRealTimers(); vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 const story = (id: string) => (db().prepare("select story from talk where id = ?").get(id) as { story: string }).story;
 /** Moves a conversation one day past the 90 that a new company starts with. Nothing else is written afterwards. */
-const late = (id: string) => db().prepare("update talk set day = ?, outcome_note = 'SECRET-NOTE' where id = ?").run(addDays(new Date().toISOString().slice(0, 10), -91), id);
+const late = (id: string) => db().prepare("update talk set day = ?, outcome_note = 'SECRET-NOTE' where id = ?").run(addDays(today("America/New_York"), -91), id);
 
 test("the clock erases an overdue reason with no visitor: at the start, and every hour", async () => {
   const p = await signUp(), a = await ready(p), b = await ready(p), young = await ready(p);

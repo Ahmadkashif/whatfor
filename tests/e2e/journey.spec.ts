@@ -124,7 +124,7 @@ test("a clerk talks to senders, the sender answers in Spanish, and the month add
   const csv = page.waitForEvent("download"); await page.getByRole("link", { name: "Download these days (CSV)" }).click(); expect(readFileSync(await (await csv).path(), "utf8")).toContain("4500.00");
   await page.goto("/app/month"); await expect(page.locator(".lead")).toHaveText("The page said stop 2 times in 3 conversations. 2 of those didn't go out, $4,500 in all."); await checkPage(page); await page.getByRole("link", { name: "Month before" }).click(); await expect(page.getByText("No conversations were written down this month.")).toBeVisible();
   await page.goto("/app/talks"); await page.locator(".log-list a").first().click(); await page.getByRole("button", { name: "Delete conversation" }).click(); await page.getByRole("button", { name: "Yes, delete conversation" }).click(); await page.waitForURL("**/app/talks"); await expect(page.locator(".log-list li")).toHaveCount(2);
-  await page.goto("/app/history"); for (const t of ["took", "saved the house rules", "Sender (by link)", "deleted a conversation", "opened a conversation again"].slice(1)) await expect(page.getByText(t).first()).toBeVisible(); await expect(page.locator("main")).not.toContainText("cárcel");
+  await page.goto("/app/history"); for (const t of ["took", "saved the house rules", "Sender (by link)", "deleted a conversation", "opened a conversation again"].slice(1)) await expect(page.getByText(t).first()).toBeVisible(); await expect(page.locator("main")).not.toContainText("cárcel"); await expect(page.locator("main time").first()).toContainText(/, 20\d\d, .* C[SD]T$/);
 });
 
 test("practice asks first, explains after, and keeps the result", async ({ page }) => {
