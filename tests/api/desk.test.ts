@@ -38,7 +38,7 @@ test("the reason never reaches the history, and is erased on time with its marks
   await p.ok("PATCH", `/api/talks/${old.id}`, talkIn(old.place_id, { amount: 100 })); await p.ok("PUT", `/api/talks/${old.id}/outcome`, { outcome: "left", by: "Dana", note: "SECRET-NOTE" });
   expect(JSON.stringify(db().prepare("select * from audit where workspace_id = ?").all(p.ws))).not.toMatch(/grandson|SECRET-NOTE/);
   await p.ok("PUT", "/api/house", { zone: "America/Chicago", rule: "Get a manager.", phone: "555-0100", keep_days: 30 });
-  const set = db().prepare("update talk set day = ? where id = ?"), utc = new Date().toISOString().slice(0, 10); set.run(addDays(utc, -31), old.id); set.run(addDays(utc, -30), young.id);
+  const set = db().prepare("update talk set day = ? where id = ?"), here = today("America/Chicago"); set.run(addDays(here, -31), old.id); set.run(addDays(here, -30), young.id);
   expect(forget()).toBe(1);
   const gone = row(old.id); expect([gone.story, gone.outcome_note, gone.advice, gone.script, gone.outcome]).toEqual(["", "", "stop", "family", "left"]); expect(String(gone.seen)).not.toContain("grandson"); expect(gone.erased_at).not.toBeNull();
   expect(row(young.id).story).toBe(bail); expect(forget()).toBe(0);
