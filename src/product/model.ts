@@ -10,6 +10,8 @@ export type TalkRow = {
   id: string; place_id: string; no: number; day: string; by: string; ref: string; amount: number | null; story: string; who: Who | null; checked: Checked | null; pressed: string; liked: ScriptId | "none" | null;
   advice: Advice; script: ScriptId | null; seen: string; answered_at: string | null; erased_at: string | null; outcome: Outcome | null; outcome_by: string | null; outcome_note: string; outcome_at: string | null; created_at: string;
 };
+/** A conversation as it was when somebody took back what happened. */
+export type KeptRow = Pick<TalkRow, "id" | "by" | "ref" | "amount" | "story" | "who" | "checked" | "pressed" | "advice" | "script" | "answered_at" | "outcome_note" | "created_at"> & { talk_id: string; place: string; outcome: Outcome; outcome_by: string; outcome_at: string; taken_by: string };
 export type PracticeRow = { id: string; person: string; day: string; hits: number; total: number; missed: string; created_at: string };
 export const zones: Record<string, string> = { "America/New_York": "Eastern", "America/Chicago": "Central", "America/Denver": "Mountain", "America/Phoenix": "Arizona", "America/Los_Angeles": "Pacific", "America/Anchorage": "Alaska", "Pacific/Honolulu": "Hawaii", "America/Puerto_Rico": "Puerto Rico" };
 export const start = { zone: "America/New_York", rule: "When the page says stop, get a manager before any money moves. We may ask the sender to come back tomorrow.", phone: "", keep_days: 90 };

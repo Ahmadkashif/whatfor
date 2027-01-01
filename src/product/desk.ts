@@ -5,7 +5,7 @@ import { type Advice, talk } from "../engine/talk.ts";
 import { db } from "../server/db.ts";
 import { Oops } from "../server/errors.ts";
 import type { Scoped } from "../server/scoped.ts";
-import type { AnswersIn, HouseRow, NewTalk, PlaceRow, PracticeRow, TalkRow } from "./model.ts";
+import type { AnswersIn, HouseRow, KeptRow, NewTalk, PlaceRow, PracticeRow, TalkRow } from "./model.ts";
 import { start } from "./model.ts";
 import { keep, type Outcome, type Seen } from "./words.ts";
 
@@ -36,11 +36,11 @@ const answersOf = (g: AnswersIn) => {
 export function forget(only?: string, day = new Date().toISOString().slice(0, 10)) {
   const d = db(), at = new Date().toISOString(); d.pragma("secure_delete = ON"); // the old text is overwritten in the database file too
   const all = only ? [only] : (d.prepare("select distinct workspace_id id from talk where erased_at is null").all() as { id: string }[]).map((w) => w.id);
-  const keep = d.prepare("select keep_days n from house where workspace_id = ?"), due = d.prepare("select id, seen from talk where workspace_id = ? and erased_at is null and day < ?"), wipe = d.prepare("update talk set story = '', outcome_note = '', seen = ?, erased_at = ? where id = ?");
+  const keep = d.prepare("select keep_days n from house where workspace_id = ?"), due = d.prepare("select id, seen from talk where workspace_id = ? and erased_at is null and day < ?"), wipe = d.prepare("update talk set story = '', outcome_note = '', seen = ?, erased_at = ? where id = ?"), wipeKept = d.prepare("update talk_kept set story = '', outcome_note = '' where talk_id = ?");
   let n = 0;
   for (const id of all) {
     const old = due.all(id, addDays(day, -((keep.get(id) as { n: number } | undefined)?.n ?? start.keep_days))) as { id: string; seen: string }[];
-    if (old.length) d.transaction(() => { for (const t of old) wipe.run(JSON.stringify({ ...(JSON.parse(t.seen) as Seen), tells: [] }), at, t.id); })();
+    if (old.length) d.transaction(() => { for (const t of old) { wipe.run(JSON.stringify({ ...(JSON.parse(t.seen) as Seen), tells: [] }), at, t.id); wipeKept.run(t.id); } })();
     n += old.length;
   }
   return n;
@@ -53,23 +53,35 @@ export function newTalk(ws: Desk, g: NewTalk, day = now(ws)): TalkRow {
   const no = (db().prepare("select coalesce(max(no), 0) + 1 n from talk where workspace_id = ?").get(ws.id) as { n: number }).n;
   return ws.data.insert<TalkRow>("talk", { place_id: g.place, no, day, by: g.by, ref: g.ref, amount: g.amount, ...answersOf(g) });
 }
-const open = (t: TalkRow) => { if (t.outcome && t.outcome !== "paused") throw new Oops(409, "What happened is already written down. Take that back first, then change the answers."); if (t.erased_at) throw new Oops(409, "The reason was erased after the days you set. It can't be changed any more."); };
+export const closed = (t: TalkRow) => !!t.outcome && t.outcome !== "paused";
+const open = (t: TalkRow) => { if (closed(t)) throw new Oops(409, "What happened is already written down. Take that back first, then change the answers."); if (t.erased_at) throw new Oops(409, "The reason was erased after the days you set. It can't be changed any more."); };
 export function changeTalk(ws: Desk, id: string, g: NewTalk): TalkRow {
   open(getTalk(ws, id)); ws.data.get<PlaceRow>("place", g.place, "That counter");
   return ws.data.update<TalkRow>("talk", id, { place_id: g.place, by: g.by, ref: g.ref, amount: g.amount, ...answersOf(g) });
 }
 /** The sender's own answers take the place of the clerk's. */
 export function answered(t: TalkRow, g: AnswersIn) {
-  if (t.outcome && t.outcome !== "paused") throw new Oops(409, "The clerk has already finished this one. Please ask at the counter.");
+  if (closed(t)) throw new Oops(409, "The clerk has already finished this one. Please ask at the counter.");
   if (t.erased_at) throw new Oops(409, "This page has ended. Please ask at the counter.");
   return { ...answersOf(g), answered_at: new Date().toISOString() };
 }
 export function finish(ws: Desk, id: string, g: { outcome: Outcome; by: string; note: string }): TalkRow {
   const t = getTalk(ws, id);
+  if (closed(t)) throw new Oops(409, "What happened is already written down. Take that back first, then write it again.");
   if (t.erased_at && g.note) throw new Oops(409, "The reason and notes of this one were erased after the days you set, so a new note can't be kept. Leave it empty.");
   if (g.outcome === "sent" && t.advice === "stop" && !g.note && !t.erased_at) throw new Oops(400, "The page said stop. Write in the note what changed before the money went out.");
   return ws.data.update<TalkRow>("talk", id, { outcome: g.outcome, outcome_by: g.by, outcome_note: g.note, outcome_at: new Date().toISOString() });
 }
+/** Opens a conversation again. What was written down stays below it, with who took it back. */
+export function takeBack(ws: Desk, id: string, by: string): TalkRow {
+  const t = getTalk(ws, id);
+  return db().transaction(() => {
+    if (closed(t)) ws.data.insert("talk_kept", { talk_id: t.id, place: ws.data.get<PlaceRow>("place", t.place_id).name, by: t.by, ref: t.ref, amount: t.amount, story: t.story, who: t.who, checked: t.checked, pressed: t.pressed, advice: t.advice, script: t.script, answered_at: t.answered_at, outcome: t.outcome, outcome_by: t.outcome_by, outcome_note: t.outcome_note, outcome_at: t.outcome_at, taken_by: by, created_at: new Date().toISOString() });
+    return ws.data.update<TalkRow>("talk", t.id, { outcome: null, outcome_by: null, outcome_note: "", outcome_at: null });
+  })();
+}
+/** What was written down and taken back, newest first. Read the conversation first, because that erases what is overdue. */
+export const getKept = (ws: Desk, id: string) => ws.data.list<KeptRow>("talk_kept", { where: { talk_id: id }, desc: true });
 
 export type Filter = { from: string; to: string; place?: string; show?: "all" | "open" | "stop" };
 export function getTalks(ws: Desk, f: Filter, limit = 5000): (TalkRow & { place: string })[] {
@@ -78,7 +90,7 @@ export function getTalks(ws: Desk, f: Filter, limit = 5000): (TalkRow & { place:
   return db().prepare(`select t.*, p.name place from talk t join place p on p.id = t.place_id where t.workspace_id = ? and t.day between ? and ?${more} and (? is null or t.place_id = ?) order by t.no desc limit ?`).all(ws.id, f.from, f.to, f.place ?? null, f.place ?? null, limit) as (TalkRow & { place: string })[];
 }
 export const seenOf = (t: TalkRow) => JSON.parse(t.seen) as Seen;
-export const pressedOf = (t: TalkRow) => JSON.parse(t.pressed) as PressureId[];
+export const pressedOf = (t: Pick<TalkRow, "pressed">) => JSON.parse(t.pressed) as PressureId[];
 
 type Count = Record<Outcome | "none", number>;
 export type Month = {

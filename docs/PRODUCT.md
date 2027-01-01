@@ -48,7 +48,7 @@ Counters without a fraud team. The large systems watch accounts and payments. We
 7. Long numbers and email addresses are taken out in the browser and again on the server.
 8. The reason never enters the history. It is erased with its marks and notes after the days the company sets, also when nobody uses the site.
 9. The sender's page shows nothing that the clerk typed, names no scam, and says the same whatever the answers were, because the person who wants the money may be reading along. It never shows a sent answer again. It can change only the answers, only while the conversation is open.
-10. An outcome needs a named person. Money sent after a stop needs a note.
+10. An outcome needs a named person. Money sent after a stop needs a note. An outcome can't be written over. Taking it back keeps it on the page with the answers, who took it back and when.
 11. The sheet has no name, no amount and none of the sender's words, in both languages, for all fifteen scripts.
 12. The month adds up to the log, and never calls the amount "saved".
 13. One workspace can never see another's data.

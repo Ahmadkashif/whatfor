@@ -5,16 +5,17 @@ import { Do } from "@/client/account-forms";
 import { Answer } from "@/client/answer";
 import { Counter, FinishForm, PhoneBox, Print } from "@/client/counter";
 import { Marked } from "@/client/slip";
-import { sayDay } from "@/engine/days";
+import { sayDay, sayTime } from "@/engine/days";
 import { dollars } from "@/engine/money";
-import { findTalk, getHouse, getPlaces, pressedOf, seenOf } from "@/product/desk";
-import { checked, outcomes, pressed, who } from "@/product/words";
+import { closed as isClosed, findTalk, getHouse, getKept, getPlaces, pressedOf, seenOf } from "@/product/desk";
+import { askOwner } from "@/product/finished";
+import { advice, checked, outcomes, pressed, who } from "@/product/words";
 import { pageWorkspace } from "@/server/page";
 
 export const metadata: Metadata = { title: "Conversation" };
 export default async function Page({ params, searchParams }: PageProps<"/app/talks/[id]">) {
   const { id } = await params, q = await searchParams, ws = await pageWorkspace(), t = findTalk(ws, id); if (!t) notFound();
-  const places = getPlaces(ws), place = places.find((p) => p.id === t.place_id)!, seen = seenOf(t), house = getHouse(ws), closed = !!t.outcome && t.outcome !== "paused";
+  const places = getPlaces(ws), place = places.find((p) => p.id === t.place_id)!, seen = seenOf(t), house = getHouse(ws), closed = isClosed(t), kept = getKept(ws, t.id);
   return (
     <>
       <p className="back"><Link href="/app/talks">Log</Link></p>
@@ -36,6 +37,16 @@ export default async function Page({ params, searchParams }: PageProps<"/app/tal
         </div>
       </div>
       {!closed && !t.erased_at && <details className="change"><summary>Change the answers</summary><Counter key={`${t.answered_at}`} places={places} me={ws.userName} rule={house.rule} row={t} /></details>}
+      {kept.length > 0 && <section className="kept"><h2>Written down before</h2><ol className="plain">{kept.map((k) => (
+        <li key={k.id}>
+          <p className="made"><b>{outcomes[k.outcome][0]}</b>, by {k.outcome_by}{k.outcome_note && <>. {k.outcome_note}</>}</p>
+          <p className="small">Written down {sayTime(k.outcome_at, house.zone)}. Taken back by {k.taken_by}, {sayTime(k.created_at, house.zone)}.</p>
+          <details><summary>The answers then</summary><dl className="told-list">{([
+            ["What's it for?", t.erased_at ? "Erased after the days you set" : k.story || "No reason written"], ["The page said", advice[k.advice].short], ["Who asked", k.who ? who[k.who] : "Not asked"], ...(k.checked ? [["Called them on a number they already had", checked[k.checked]]] : []), ["Pressure", pressedOf(k).map((p) => pressed[p]).join(", ") || "None noted"],
+            ...(k.answered_at ? [["Answered by", "The sender, on their own phone"]] : []), ["Counter", `${k.place}, ${k.by}`], ...(k.amount !== null ? [["Amount", dollars(k.amount)]] : []), ...(k.ref ? [["Receipt", k.ref]] : []),
+          ] as [string, string][]).map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl></details>
+        </li>))}</ol></section>}
+      {ws.role !== "owner" && <p className="small">{askOwner(ws, "delete a conversation")}</p>}
       {ws.role === "owner" && <p><Do path={`/api/talks/${t.id}`} method="DELETE" confirm="Delete this conversation for good?" then="/app/talks">Delete conversation</Do></p>}
     </>
   );

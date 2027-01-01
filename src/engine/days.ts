@@ -1,6 +1,8 @@
 /** Days are written 2026-03-14 everywhere. */
 const DAY = 86_400_000;
 export const today = (zone: string, now = Date.now()) => new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+/** A moment on the company's own clock, such as Jan 14, 2027, 7:00 PM CST. */
+export const sayTime = (at: string, zone: string) => new Date(at).toLocaleString("en-US", { timeZone: zone, month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
 export const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T00:00Z`) + n * DAY).toISOString().slice(0, 10);
 export const between = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00Z`) - Date.parse(`${from}T00:00Z`)) / DAY);
 export const sayDay = (day: string) => new Date(`${day}T00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" });
