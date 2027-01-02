@@ -85,7 +85,7 @@ test("counters: one name each, kept while they have a log, and only as many as t
 test("the sample fills every page and holds nothing in the future", async () => {
   const s = new Browser(); await s.ok("POST", "/api/sample"); const id = (db().prepare("select id from workspace where sample = 1 order by created_at desc").get() as { id: string }).id, all = db().prepare("select * from talk where workspace_id = ? order by no").all(id) as { day: string; advice: string; outcome: string | null; story: string; no: number }[];
   expect(all.length).toBeGreaterThan(80); expect(all.some((t) => t.day > today("America/Chicago"))).toBe(false); expect(all.filter((t) => !t.outcome).length).toBe(1); expect(all.filter((t) => t.outcome === "paused").length).toBe(1);
-  const plainStops = all.filter((t) => /groceries|birthday|reunion|uniform/i.test(t.story) && t.advice !== "clear"); expect(plainStops).toEqual([]);
+  const plainStops = all.filter((t) => /groceries|birthday|reunion|uniform|plane tickets/i.test(t.story) && t.advice !== "clear"); expect(plainStops).toEqual([]);
   for (const a of ["stop", "ask", "clear"]) expect(all.some((t) => t.advice === a), a).toBe(true);
   const log = db().prepare("select at from audit where workspace_id = ? order by id").all(id) as { at: string }[]; expect(log.length).toBeGreaterThan(160); expect(log.every((l) => l.at <= new Date().toISOString())).toBe(true);
 });

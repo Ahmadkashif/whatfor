@@ -48,14 +48,19 @@ The groups are small. No story in the 200 was sorted as a prize or an online swe
 
 **On the older stories,** which we were allowed to learn from, the last look at 87 new ones found 31 of 56 before any fix, with 8 false alarms in 31.
 
-**Changed after the test:** the wording of one step and some source links, the pick by hand, and the check for Spanish. The tells and their points are exactly as they were scored.
+**Changed after the test:** the wording of one step and some source links, the pick by hand, and the check for Spanish. Then, on January 2, 2027, three tells changed and one was added:
+
+- A new boss who tells you to buy the laptop is a fake job now, also when a seller is named. It used to come out as "Seller who disappears".
+- "Paying back my brother for the plane tickets he bought us" is quiet now. The tells for pets, tickets and buying look away when the sender repays a relative who already paid, and the story names nobody else.
+
+Run again on the 200 stories above, every one reads as it did before, so the table stands. That second run is not a new test. Fourteen new made-up lines are in `tests/unit/reader.test.ts`.
 
 ## What the test does not show
 
 - People chose to send these complaints. They are not a fair picture of all transfers.
 - They were written afterward, by people who knew. At a counter the reason is shorter and the sender believes it. We expect the reader alone to find less there.
 - Whoever built the reader also sorted the stories. Nobody checked the sorting.
-- We found no public collection of ordinary reasons. We checked that the page stays quiet on 20 that we made up.
+- We found no public collection of ordinary reasons. We checked that the page stays quiet on 25 that we made up.
 - Many senders are coached and will give a plain reason. Only the taps can catch that, and nobody has measured the taps.
 - Nobody has used Whatfor at a counter. We don't know if it stops a single scam.
 

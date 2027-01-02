@@ -1,4 +1,4 @@
-import { type Cue, near, said } from "./cues.ts";
+import { type Cue, near, said, unless } from "./cues.ts";
 
 export type ScriptId = "family" | "romance" | "bank" | "government" | "job" | "check" | "prize" | "invest" | "rent" | "seller" | "tech" | "loan" | "threat" | "utility" | "invoice";
 export type Script = {
@@ -22,6 +22,12 @@ const PET = "puppy|puppies|kitten|kittens|dog|dogs|parrot|parrots|bulldog|yorkie
 const BUY = "buy|bought|buying|purchas*|ordered|ordering|paid_for|pay_for|payment_for|selling|sell|sale|shopping|shop";
 const GOODS = "item|items|product|products|merchandise|goods|my_order|an_order|the_order|package|ticket|tickets|car|truck|vehicle|trailer|motorcycle|bike|cell_phone|iphone|a_phone|smartphone|phones|laptop|computer|shoes|sneakers|watch|playstation|ps5|xbox|console|furniture|bag|handbag|wallet|camera|boat|rv|tires|wheels|engine|parts|auto_part|automotive_part|wheel|equipment|mask|masks|dress|wig|jewelry|ring|bed|tools|tool|toy|clothes|clothing|hoodie|bicycle|generator|tractor|bin|supplies|protein";
 const NOT = "never|didn't|didnt|not|nothing|haven't|hasn't|no|without";
+const FAMILY = "brother|sister|mother|mom|father|dad|parents|husband|wife|son|daughter|cousin|aunt|uncle|grandma|grandpa|grandmother|grandfather|brother-in-law|sister-in-law";
+/** A relative who already paid is being paid back, and nobody else is in the story. "I'm paying my sister back for the tickets she got us." */
+const repaid = unless(
+  [said(1, "", `paying|pay|paid|repaying|repay|reimbursing|reimburse back my|our ${FAMILY}`, `repaying|repay|reimbursing|reimburse my|our ${FAMILY}`, `paying|pay|paid my|our ${FAMILY} back`), said(1, "", `he|she|they|${FAMILY} bought|got|paid|ordered`)],
+  said(1, "", "online|website|site|internet|facebook|craigslist|marketplace|instagram|offerup|ebay|seller|sellers|vendor|breeder|stranger|guy|person|someone|somebody|lady|scam*|fake|hacked|told|says|said|asked|asking|wants|never|another"),
+);
 const ftc = "https://consumer.ftc.gov/";
 
 export const SCRIPTS: Script[] = [
@@ -104,6 +110,7 @@ export const SCRIPTS: Script[] = [
     source: { title: "FTC, Job scams", url: `${ftc}articles/job-scams` },
     cues: [
       near(3, "A new job that asks for money", 25, "job|employment|employer|position|hired|hiring|interview|new_hire", "check|checks|deposit*|equipment|supplies|vendor|software|laptop|training|gift_cards|task|tasks|scam*|fake|send|zelle|wire"),
+      near(2, "Told to buy the equipment", 16, "new_job|job|employer|hired|hiring|new_boss", "told|tells|asked|asks|wants|want|have_to|must|says|said|need_me|before_i|before_they", "laptop|computer|equipment|work_phone", "buy|order|purchase|pay|send|pay_for"),
       near(1, "Pay for a job by check", 25, "job|employment|employer|hired|interview*|wages|salary|assistant|position", "check|checks|equipment|equipments"),
       said(3, "Paid to do small tasks", "task|tasks scam", "complete|completing|optimize|rate tasks|products|apps", "commission tasks"),
       near(3, "Found through a job site or chat", 14, "contacted|reached_out|messaged|online|seeking|upwork|telegram|indeed|resume|email*|interviewed|letter|coordinator", "job|position|employment|employment_letter", "appl*|offer*|accept*|interview|select*|role"),
@@ -189,11 +196,11 @@ export const SCRIPTS: Script[] = [
     check: "Ask to pay on pickup or by credit card. Search the seller's name and phone number with the word \"scam\".",
     source: { title: "FTC, Scams", url: "https://consumer.ftc.gov/scams" },
     cues: [
-      near(3, "A pet from a website", 25, PET, "ship*|deliver*|website|online|buy|bought|purchas*|paid|pay*|deposit|crate|sell*|scam*|breeder"),
-      near(3, "Tickets from a stranger", 25, "ticket|tickets", "person|someone|individual|online|craigslist|facebook|instagram|seller|girl|guy|ad|advertisement|scam*|sell|selling|concert|game|festival"),
+      repaid(near(3, "A pet from a website", 25, PET, "ship*|deliver*|website|online|buy|bought|purchas*|paid|pay*|deposit|crate|sell*|scam*|breeder")),
+      repaid(near(3, "Tickets from a stranger", 25, "ticket|tickets", "person|someone|individual|online|craigslist|facebook|instagram|seller|girl|guy|ad|advertisement|scam*|sell|selling|concert|game|festival")),
       near(3, "Paid and nothing came", 16, NOT, "receive|received|recieve*|receiving|send|sent|ship*|deliver*|came|arriv*|got|get|provide*|show*", GOODS),
       near(3, "Buying from a stranger online", 25, BUY, GOODS, "person|someone|individual|seller|craigslist|marketplace|offerup|ebay|instagram|facebook|private|scam*|scammer|ad|stranger|lady|guy|girl|account_owner|fake"),
-      near(2, "Buying from a stranger online", 14, BUY, GOODS),
+      repaid(near(2, "Buying from a stranger online", 14, BUY, GOODS)),
       near(3, "Paid someone who turned out to be a cheat", 25, "purchase*|bought|buy|buying|deposit|vendor|merchant|seller|item*|product*", "scammed|scammer|fraudster|scam|fraudulent|fake", "sent|send|paid|pay|payment|transferred|trusted|sell|sold|selling"),
       near(3, "A business taken on trust", 14, "service|services|repair|contractor|company|merchant", "paid|deposit|sent|purchased", "never|didn't|scam*|fake|blocked", "provided|show*|came|did|work|answer*|respond*|me"),
       near(2, "The seller went quiet", 14, "seller|vendor|merchant|she|he|person|recipient|individual|guy|they|supplier", "refus*_to_answer|refused_to_send|not_deliver*|never_sent|not_send|stopped_talking|blocked_me|blocked_my|block_me|stopped_respond*|stopped_answer*|stopped_reply*|disappeared|blocked|ghosted|ignored_my", "paid|sent|money|payment|item*|product|service|deposit|purchase|contact*|calls|phone"),

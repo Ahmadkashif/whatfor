@@ -45,3 +45,5 @@ export function near(weight: number, tell: string, within: number, ...groups: st
     return best && { at: t.words[best[0]].at, end: t.words[best[1]].end };
   } };
 }
+/** Wraps a cue so that it stays quiet when every sign in `when` is there, and nothing in `but` is. */
+export const unless = (when: Cue[], but: Cue) => (cue: Cue): Cue => ({ ...cue, find: (t) => (when.every((c) => c.find(t)) && !but.find(t) ? null : cue.find(t)) });
