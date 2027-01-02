@@ -37,6 +37,13 @@ const ordinary = [
 ];
 test.each(ordinary)("stays quiet on an ordinary reason: %s", (line) => { expect(read(line).level).not.toBe("match"); expect(pressure(line)).toEqual([]); });
 
+// A relative who already paid is being paid back. The sample log's wrong alarm was one of these.
+const repaid = ["Paying back my brother for the plane tickets he bought us.", "I'm paying my sister back for the concert tickets she got us.", "Reimbursing my dad for the tires he bought for my truck", "Paying back my mom, she bought the kids' shoes", "To repay my cousin for the game tickets he got us"];
+test.each(repaid)("finds nothing when a relative is paid back: %s", (line) => { expect(read(line).level).toBe("none"); expect(talk(line, { who: "close", checked: null, pressed: [] }).advice).toBe("clear"); });
+test.each(["Paying back my brother and buying concert tickets from a guy on Facebook", "My brother said to buy tickets from a guy on Facebook", "I have to pay back a guy who bought my laptop"])("paying back hides no seller: %s", (line) => expect(read(line)).toMatchObject({ level: "match", best: { id: "seller" } }));
+test.each(["My new job told me to buy a laptop from their seller.", "The company that hired me wants me to order a computer from their supplier first.", "The manager at my new job asked me to pay the seller for my work computer.", "They hired me and I have to buy a laptop from someone they work with before I start."])("equipment for a new job is the job script: %s", (line) => { expect(read(line).best?.id).toBe("job"); expect(talk(line, { who: "office", checked: "no", pressed: [] }).advice).toBe("stop"); });
+test.each(["I'm buying a laptop from a guy on Craigslist.", "I bought a laptop from a person online and it was never delivered, I need it for my job."])("a laptop from a stranger is still a seller: %s", (line) => expect(read(line).best?.id).toBe("seller"));
+
 test("quotes the sender's own words at the right place", () => {
   const story = "Hello. My grandson\u2019s in jail and he says don\u2019t tell mom", r = read(story);
   for (const t of r.best!.tells) expect(story.slice(t.at, t.at + t.words.length).replace(/\u2019/g, "'")).toBe(t.words);

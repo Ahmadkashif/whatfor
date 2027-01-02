@@ -19,6 +19,12 @@ Version 0.1, 2026-12-31. Each acceptance criterion in `docs/PRODUCT.md`, with it
 | 12 | The month adds up to the log | `tests/api/desk.test.ts`, "the month adds up"; the clerk's journey |
 | 13 | One workspace never sees another's data | `tests/api/isolation.test.ts`, every route |
 
+## Changed on January 2, 2027
+
+- Equipment that a new boss tells you to buy reads as a fake job. Proof: `tests/unit/reader.test.ts`, "equipment for a new job is the job script".
+- Paying back a relative for something they bought finds nothing. It gave a wrong alarm in the sample log. Proof: the same file, "finds nothing when a relative is paid back", and `tests/api/desk.test.ts`, "the sample fills every page and holds nothing in the future".
+- The 200 test stories read exactly as before.
+
 ## Limits
 
 - The sender's phone shows no advice and no help lines, because a scammer may be reading along. The clerk tells them, and the printed sheet has both. If the clerk doesn't, the sender leaves without them.
